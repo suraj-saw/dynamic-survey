@@ -10,7 +10,7 @@ from .models import Profile
 
 @login_required(login_url='login')
 def index(request):
-    return render(request, "index.html")
+    return redirect("surveys:user_survey_list")
 
 
 def login_page(request):

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Surveys - Dynamic Survey{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+    <h1>Available Surveys</h1>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if surveys %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for survey in surveys %}
+                <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1rem;">{{ survey.title }}</div>
+                        {% if survey.description %}
+                            <div style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">{{ survey.description }}</div>
+                        {% endif %}
+                        <div style="color: #9ca3af; font-size: 0.75rem; margin-top: 0.35rem;">
+                            Published {{ survey.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                    {% if is_survey_admin %}
+                        <a href="{% url 'responses:survey_analytics' survey.pk %}" class="btn">Analyze</a>
+                    {% else %}
+                        <a href="{% url 'responses:survey_fill' survey.pk %}" class="btn">Fill Survey</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: #6b7280; font-size: 0.95rem;">No active surveys are available right now.</p>
+    {% endif %}
+</div>
+
+{% if is_survey_admin %}
+    <a
+        href="{% url 'surveys:admin_survey_create' %}"
+        class="btn"
+        style="position: fixed; bottom: 2rem; right: 2rem; border-radius: 9999px; padding: 0.85rem 1.4rem; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); z-index: 50;"
+    >+ Add Survey</a>
+{% endif %}
+{% endblock %}

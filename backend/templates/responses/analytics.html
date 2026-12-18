@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze - Dynamic Survey{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px;">
+    <h1>Survey Analytics</h1>
+
+    <!-- KPI Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.75rem;">
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">Total Responses</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: #111827; margin-top: 0.25rem;">{{ total_responses }}</div>
+        </div>
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">Active Surveys</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: #16a34a; margin-top: 0.25rem;">{{ active_surveys }} <span style="font-size: 0.9rem; font-weight: 400; color: #6b7280;">/ {{ total_surveys }}</span></div>
+        </div>
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">Unique Respondents</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: #2563eb; margin-top: 0.25rem;">{{ unique_respondents }}</div>
+        </div>
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">With GPS Location</div>
+            <div style="font-size: 1.75rem; font-weight: 700; color: #111827; margin-top: 0.25rem;">{{ gps_responses }}</div>
+        </div>
+    </div>
+
+    <!-- Per-Survey Breakdown -->
+    <h2 style="font-size: 1.1rem; margin-bottom: 0.75rem;">Responses by Survey</h2>
+    {% if survey_stats %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #e5e7eb; text-align: left; color: #6b7280; font-size: 0.8rem;">
+                        <th style="padding: 0.65rem 0.5rem;">Survey</th>
+                        <th style="padding: 0.65rem 0.5rem;">Status</th>
+                        <th style="padding: 0.65rem 0.5rem;">Responses</th>
+                        <th style="padding: 0.65rem 0.5rem;">With GPS</th>
+                        <th style="padding: 0.65rem 0.5rem;">Last Submitted</th>
+                        <th style="padding: 0.65rem 0.5rem;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in survey_stats %}
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 0.75rem 0.5rem; font-weight: 600;">{{ s.title }}</td>
+                            <td style="padding: 0.75rem 0.5rem;">
+                                <span style="padding: 0.2rem 0.55rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; {% if s.active %}background: #dcfce7; color: #166534;{% else %}background: #f3f4f6; color: #4b5563;{% endif %}">
+                                    {% if s.active %}Active{% else %}Draft{% endif %}
+                                </span>
+                            </td>
+                            <td style="padding: 0.75rem 0.5rem;">{{ s.response_count }}</td>
+                            <td style="padding: 0.75rem 0.5rem;">{{ s.gps_count }}</td>
+                            <td style="padding: 0.75rem 0.5rem; color: #6b7280; font-size: 0.82rem;">
+                                {% if s.last_submitted %}{{ s.last_submitted|date:"M d, Y H:i" }}{% else %}&mdash;{% endif %}
+                            </td>
+                            <td style="padding: 0.75rem 0.5rem; text-align: right;">
+                                <a href="{% url 'responses:survey_analytics' s.pk %}" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">View</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: #6b7280;">No surveys available yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

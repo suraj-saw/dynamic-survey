@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Question - {{ survey.title }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h1 style="margin-bottom: 0;">Edit Question</h1>
+        <a href="{% url 'surveys:admin_survey_questions' survey.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="question_type">Question Type</label>
+            <select name="question_type" id="question_type" style="width: 100%; padding: 0.625rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem;">
+                {% for value, name in question_types %}
+                    <option value="{{ value }}" {% if question.question_type == value %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="label">Question</label>
+            <input type="text" name="label" id="label" value="{{ question.label }}" required>
+        </div>
+
+        <div id="choices-section" class="form-group" style="display: none; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 1rem;">
+            <label style="margin-bottom: 0.5rem;">Options</label>
+            <div id="choices-list" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem;">
+                {% for choice in question.options.choices %}
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="text" name="choice_label" value="{{ choice }}" style="flex: 1; padding: 0.45rem 0.65rem; border: 1px solid #d1d5db; border-radius: 6px;">
+                        <button type="button" class="btn btn-logout" style="padding: 0.35rem 0.6rem; font-size: 0.75rem;" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add-choice-btn" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">+ Add Option</button>
+        </div>
+
+        <div id="matrix-section" class="form-group" style="display: none; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 1rem;">
+            <div class="form-group">
+                <label for="matrix_rows">Rows (one per line)</label>
+                <textarea name="matrix_rows" id="matrix_rows" rows="3" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit;">{{ matrix_rows_text }}</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="matrix_columns">Columns (one per line)</label>
+                <textarea name="matrix_columns" id="matrix_columns" rows="3" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit;">{{ matrix_cols_text }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+            <input type="checkbox" name="required" id="required" {% if question.required %}checked{% endif %}>
+            <label for="required" style="margin-bottom: 0;">Required</label>
+        </div>
+
+        <button type="submit">Save Changes</button>
+    </form>
+</div>
+
+<script>
+    const typeSelect = document.getElementById("question_type");
+    const choicesSection = document.getElementById("choices-section");
+    const choicesList = document.getElementById("choices-list");
+    const addChoiceBtn = document.getElementById("add-choice-btn");
+    const matrixSection = document.getElementById("matrix-section");
+
+    function createChoiceRow() {
+        const idx = choicesList.children.length;
+        const row = document.createElement("div");
+        row.style.cssText = "display: flex; align-items: center; gap: 0.5rem;";
+        row.innerHTML = `
+            <input type="text" name="choice_label" placeholder="Option ${idx + 1}" style="flex: 1; padding: 0.45rem 0.65rem; border: 1px solid #d1d5db; border-radius: 6px;">
+            <button type="button" class="btn btn-logout" style="padding: 0.35rem 0.6rem; font-size: 0.75rem;" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        choicesList.appendChild(row);
+    }
+
+    function updateTypeUI() {
+        const val = typeSelect.value;
+        choicesSection.style.display = (val === "dropdown" || val === "radio") ? "block" : "none";
+        matrixSection.style.display = (val === "matrix") ? "block" : "none";
+        if ((val === "dropdown" || val === "radio") && choicesList.children.length === 0) {
+            createChoiceRow();
+            createChoiceRow();
+        }
+    }
+
+    typeSelect.addEventListener("change", updateTypeUI);
+    addChoiceBtn.addEventListener("click", createChoiceRow);
+    updateTypeUI();
+</script>
+{% endblock %}

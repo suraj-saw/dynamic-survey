@@ -84,6 +84,9 @@
         <div class="nav-actions">
             {% if user.is_authenticated %}
                 <span>Hello, <strong>{{ user.username }}</strong></span>
+                {% if is_survey_admin %}
+                    <a href="{% url 'surveys:admin_survey_list' %}" class="btn btn-secondary">Manage Surveys</a>
+                {% endif %}
                 <a href="{% url 'profile' %}" class="btn btn-secondary">Profile</a>
                 <a href="{% url 'logout' %}" class="btn btn-logout">Logout</a>
             {% endif %}

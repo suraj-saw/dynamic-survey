@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Create Survey - Dynamic Survey{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+    <h1>Create New Survey</h1>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">Survey Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <small style="color: #dc2626;">{{ form.title.errors|striptags }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            <textarea
+                name="{{ form.description.html_name }}"
+                id="{{ form.description.id_for_label }}"
+                rows="3"
+                placeholder="Optional survey instructions or notes"
+                style="width: 100%; padding: 0.625rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; font-family: inherit;"
+            >{{ form.description.value|default_if_none:"" }}</textarea>
+            {% if form.description.errors %}
+                <small style="color: #dc2626;">{{ form.description.errors|striptags }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+            {{ form.active }}
+            <label for="{{ form.active.id_for_label }}" style="margin-bottom: 0;">Active (visible to users)</label>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+            <button type="submit">Next &rarr;</button>
+            <a href="{% url 'surveys:admin_survey_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

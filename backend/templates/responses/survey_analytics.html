@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey.title }} Analytics - Dynamic Survey{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h1 style="margin-bottom: 0;">{{ survey.title }}</h1>
+        <a href="{% url 'responses:analytics' %}" class="btn btn-secondary">Back to Analyze</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">Total Responses</div>
+            <div style="font-size: 1.5rem; font-weight: 700;">{{ total_count }}</div>
+        </div>
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">Unique Respondents</div>
+            <div style="font-size: 1.5rem; font-weight: 700;">{{ unique_users }}</div>
+        </div>
+        <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+            <div style="font-size: 0.8rem; color: #6b7280;">With GPS Location</div>
+            <div style="font-size: 1.5rem; font-weight: 700;">{{ gps_count }}</div>
+        </div>
+    </div>
+
+    <h2 style="font-size: 1.05rem; margin-bottom: 0.75rem;">Submitted Responses</h2>
+    {% if responses %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for r in responses %}
+                <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.9rem 1rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: #6b7280; margin-bottom: 0.5rem;">
+                        <span><strong>{{ r.user.username|default:"Anonymous" }}</strong> &middot; {{ r.submitted_at|date:"M d, Y H:i" }}</span>
+                        <span>
+                            {% if r.latitude and r.longitude %}
+                                GPS: {{ r.latitude }}, {{ r.longitude }}
+                            {% else %}
+                                No GPS
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.875rem; color: #1f2937;">
+                        {{ r.answers }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: #6b7280;">No responses submitted for this survey yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

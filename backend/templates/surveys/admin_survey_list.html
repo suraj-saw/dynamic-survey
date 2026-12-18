@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Surveys - Dynamic Survey{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h1 style="margin-bottom: 0;">Surveys</h1>
+        <a href="{% url 'surveys:admin_survey_create' %}" class="btn">+ New Survey</a>
+    </div>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if surveys %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for survey in surveys %}
+                <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 600; font-size: 1rem;">{{ survey.title }}</div>
+                        {% if survey.description %}
+                            <div style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">{{ survey.description }}</div>
+                        {% endif %}
+                        <div style="color: #9ca3af; font-size: 0.75rem; margin-top: 0.35rem;">
+                            Created {{ survey.created_at|date:"M d, Y H:i" }}
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; {% if survey.active %}background: #dcfce7; color: #166534;{% else %}background: #f3f4f6; color: #4b5563;{% endif %}">
+                            {% if survey.active %}Active{% else %}Draft{% endif %}
+                        </span>
+                        <a href="{% url 'surveys:admin_survey_questions' survey.pk %}" class="btn" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Questions</a>
+                        <form method="post" action="{% url 'surveys:admin_survey_toggle' survey.pk %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">
+                                {% if survey.active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'surveys:admin_survey_delete' survey.pk %}" style="margin: 0;" onsubmit="return confirm('Delete this survey?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-logout" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: #6b7280; font-size: 0.95rem;">No surveys created yet. Click <strong>+ New Survey</strong> to create your first one.</p>
+    {% endif %}
+</div>
+{% endblock %}
